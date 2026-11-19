@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState, useSyncExternalStore } from "react";
-import { ArrowRight, BriefcaseBusiness, FileClock, FileText, LoaderCircle, Printer, RotateCcw, Save, Sparkles } from "lucide-react";
+import { ArrowRight, FileClock, FileText, LoaderCircle, Printer, Save, Sparkles } from "lucide-react";
 
 import { ResumeDraftSummary } from "@/lib/resume-drafts";
 
@@ -14,7 +14,6 @@ const getServerHydratedSnapshot = () => false;
 function useHydrated() {
   return useSyncExternalStore(subscribeToNothing, getHydratedSnapshot, getServerHydratedSnapshot);
 }
-
 function splitTerms(value: string) {
   return [...new Set(value.toLowerCase().match(/[a-z][a-z+#.-]{2,}/g) || [])]
     .filter((term) => !STOP_WORDS.has(term))
@@ -64,7 +63,6 @@ export function ResumeAnalyzer() {
     </main>
   );
 }
-
 type ResumeDraft = { name: string; email: string; phone: string; location: string; summary: string; skills: string; experience: string; education: string };
 
 const EMPTY_RESUME: ResumeDraft = { name: "", email: "", phone: "", location: "", summary: "", skills: "", experience: "", education: "" };
@@ -129,78 +127,6 @@ export function ResumeBuilder({ initialDrafts }: { initialDrafts: ResumeDraftSum
           {draft && <div className="resume-save-actions">{saveError && <p className="scanner-error" role="alert">{saveError}</p>}{savedDraftId !== null && <p className="form-success" role="status">Draft saved privately to your account.</p>}<button className="secondary-action" type="button" onClick={saveDraft} disabled={!ready || savePending || savedDraftId !== null}>{savePending ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}{savedDraftId !== null ? "Draft saved" : savePending ? "Saving draft..." : "Save draft"}</button></div>}
         </section>
       </div>
-    </main>
-  );
-}
-
-const INTERVIEW_QUESTIONS = [
-  "Tell me about a project where you solved a difficult problem.",
-  "Describe a time you received feedback and how you used it.",
-  "How do you decide what to do when several deadlines compete?",
-];
-
-export function InterviewCoach() {
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [answer, setAnswer] = useState("");
-  const [review, setReview] = useState<string[]>([]);
-  const ready = useHydrated();
-  const wordCount = answer.trim() ? answer.trim().split(/\s+/).length : 0;
-
-  function reviewAnswer() {
-    const lower = answer.toLowerCase();
-    const checks = [
-      wordCount >= 35 ? "Specific detail: enough context to explain your example." : "Add context: aim for a few complete sentences.",
-      /\b(i|we)\b/.test(lower) ? "Ownership: explain what you personally did." : "Ownership: clarify your own contribution.",
-      /\b(result|improved|reduced|increased|learned|achieved|saved|delivered)\b/.test(lower) ? "Outcome: a result or lesson is present." : "Outcome: include a result, measure, or lesson.",
-      /\b(first|then|because|finally|after|before)\b/.test(lower) ? "Structure: sequence or reasoning is present." : "Structure: explain the situation, action, and outcome in order.",
-    ];
-    setReview(checks);
-  }
-
-  function nextQuestion() {
-    setQuestionIndex((current) => (current + 1) % INTERVIEW_QUESTIONS.length);
-    setAnswer("");
-    setReview([]);
-  }
-
-  return (
-    <main className="scanner-content">
-      <header className="scanner-page-heading"><div className="scanner-heading-mark"><BriefcaseBusiness size={20} aria-hidden="true" /></div><div><p className="eyebrow">PRACTICE WORKSPACE</p><h2>Interview Coach</h2><p>Practice a response and get an explainable structure checklist.</p></div></header>
-      <div className="career-practice-grid"><section className="glass-panel scanner-form-panel"><p className="eyebrow">QUESTION {questionIndex + 1} / {INTERVIEW_QUESTIONS.length}</p><h3 className="practice-question">{INTERVIEW_QUESTIONS[questionIndex]}</h3><label className="scanner-field"><span>Your answer</span><textarea value={answer} onChange={(event)=>{setAnswer(event.target.value);setReview([]);}} disabled={!ready} rows={11} maxLength={8000} placeholder="Write your response. Include the situation, your actions, and the outcome." /></label><div className="practice-controls"><span className="history-count">{wordCount} words</span><button className="secondary-action" type="button" onClick={nextQuestion} disabled={!ready}><RotateCcw size={14} aria-hidden="true" />Next question</button><button className="analyze-button" type="button" onClick={reviewAnswer} disabled={!ready || !answer.trim()}><Sparkles size={15} aria-hidden="true" />Review structure</button></div></section>
-        <aside className="glass-panel career-result-panel"><p className="eyebrow">SELF-REVIEW RUBRIC</p><h3>{review.length ? "Response checklist" : "A clear answer includes"}</h3>{review.length ? <ul className="rubric-list">{review.map((item)=><li key={item}>{item}</li>)}</ul> : <ul className="rubric-list"><li>Brief situation and context</li><li>Your specific actions and decisions</li><li>Outcome, measure, or lesson learned</li></ul>}<p className="career-caveat">This checklist runs locally in your browser. It is not an AI interview or hiring evaluation.</p></aside></div>
-    </main>
-  );
-}
-
-const CAREER_PATHS = [
-  { title: "Security analyst", terms: ["security", "network", "incident", "risk", "linux", "python", "cloud"], next: "Build a small threat-analysis write-up and document how you reached each conclusion." },
-  { title: "Software developer", terms: ["javascript", "typescript", "python", "java", "react", "api", "testing", "git"], next: "Choose one project and explain its users, technical choices, and measurable outcome." },
-  { title: "Data analyst", terms: ["sql", "excel", "python", "statistics", "dashboard", "visualization", "analytics"], next: "Create a concise analysis with a clear question, reproducible steps, and a chart." },
-  { title: "Product designer", terms: ["design", "figma", "research", "prototype", "accessibility", "usability", "visual"], next: "Write a short case study showing the user need, iterations, and tradeoffs." },
-  { title: "Technical support", terms: ["troubleshooting", "support", "documentation", "customer", "network", "windows", "linux"], next: "Practice describing one resolved issue from symptoms through verification." },
-];
-
-export function CareerGuidance() {
-  const [results, setResults] = useState<typeof CAREER_PATHS[number][] | null>(null);
-  const ready = useHydrated();
-
-  function findPaths(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const skills = splitTerms(String(form.get("skills") || ""));
-    const interest = String(form.get("interest") || "").toLowerCase();
-    const ranked = CAREER_PATHS.map((path) => ({ path, score: path.terms.filter((term) => skills.includes(term) || interest.includes(term)).length }))
-      .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score || a.path.title.localeCompare(b.path.title))
-      .map((item) => item.path);
-    setResults(ranked);
-  }
-
-  return (
-    <main className="scanner-content">
-      <header className="scanner-page-heading"><div className="scanner-heading-mark"><BriefcaseBusiness size={20} aria-hidden="true" /></div><div><p className="eyebrow">CAREER PLANNING</p><h2>Career Guidance</h2><p>Explore role paths by matching skills you provide against transparent criteria.</p></div></header>
-      <div className="scanner-layout"><section className="glass-panel scanner-form-panel"><p className="eyebrow">LOCAL ROLE MATCHING</p><h3>What are you interested in?</h3><form className="career-form" method="post" onSubmit={findPaths}><label className="scanner-field"><span>Skills and topics</span><textarea name="skills" required rows={5} maxLength={3000} placeholder="e.g. Python, Linux, incident response" /></label><label className="scanner-field"><span>Area of interest</span><input name="interest" maxLength={120} placeholder="e.g. cybersecurity, design, data" /></label><button className="analyze-button" type="submit" disabled={!ready}><BriefcaseBusiness size={16} aria-hidden="true" />Find role paths<ArrowRight size={15} aria-hidden="true" /></button></form></section>
-        <section className="glass-panel career-result-panel" aria-live="polite"><p className="eyebrow">MATCHED PATHS</p>{!results ? <><h3>Start with your skills</h3><p>Results are based on exact keyword overlap with a small, transparent role catalog.</p></> : results.length ? <div className="career-path-list">{results.map((path)=><article key={path.title}><h3>{path.title}</h3><p>{path.next}</p></article>)}</div> : <><h3>No current matches</h3><p>Try broader skills or interests. This small role catalog is not a complete list of careers.</p></>}<p className="career-caveat">Suggestions are local and rule-based; no AI service, labor-market data, or job placement is involved.</p></section></div>
     </main>
   );
 }

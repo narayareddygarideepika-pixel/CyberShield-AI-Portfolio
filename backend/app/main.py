@@ -13,6 +13,11 @@ from app.api.fraud import router as fraud_router
 from app.api.job_offers import router as job_offers_router
 from app.api.phishing import router as phishing_router
 from app.api.recruiters import router as recruiters_router
+from app.api.privacy import router as privacy_router
+from app.api.qr import router as qr_router
+from app.api.image_detection import router as image_detection_router
+from app.api.ai_interview import router as ai_interview_router
+from app.api.career_roadmaps import router as career_roadmaps_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.health import router as health_router
 from app.core.config import settings
@@ -38,6 +43,11 @@ app.include_router(fraud_router)
 app.include_router(job_offers_router)
 app.include_router(phishing_router)
 app.include_router(recruiters_router)
+app.include_router(privacy_router)
+app.include_router(qr_router)
+app.include_router(image_detection_router)
+app.include_router(ai_interview_router)
+app.include_router(career_roadmaps_router)
 
 
 @app.exception_handler(RequestValidationError)

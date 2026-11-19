@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     ai_api_key: str = ""
     ai_api_base_url: str = ""
     ai_model: str = "gpt-4o-mini"
+    ai_image_detector_model: str = Field(
+        default="dima806/ai_vs_real_image_detection", alias="AI_IMAGE_DETECTOR_MODEL"
+    )
+    ai_image_detector_revision: str = Field(
+        default="5d647683672ffd0080441f4e8b4345934c44cc61", alias="AI_IMAGE_DETECTOR_REVISION"
+    )
+    ai_image_detector_enabled: bool = Field(default=True, alias="AI_IMAGE_DETECTOR_ENABLED")
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     @field_validator("jwt_secret")

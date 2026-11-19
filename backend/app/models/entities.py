@@ -46,6 +46,7 @@ class User(Base):
     )
     stored_files: Mapped[list["StoredFile"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     resume_drafts: Mapped[list["ResumeDraft"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    career_roadmaps: Mapped[list["CareerRoadmap"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 
 class JobOfferScan(Base):
@@ -214,3 +215,15 @@ class ResumeDraft(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped[User] = relationship(back_populates="resume_drafts")
+
+
+class CareerRoadmap(Base):
+    __tablename__ = "career_roadmaps"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    target_role: Mapped[str] = mapped_column(String(160), nullable=False)
+    content: Mapped[dict[str, Any]] = mapped_column(JSON_VALUE, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    user: Mapped[User] = relationship(back_populates="career_roadmaps")

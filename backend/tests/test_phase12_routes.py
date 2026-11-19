@@ -227,6 +227,81 @@ class Phase12AccountAndAlertTests(unittest.TestCase):
         self.assertEqual(removed.status_code, 204)
         self.assertEqual(self.client.get("/api/files", headers=self.headers_one).json(), [])
 
+    def test_job_offer_scans_are_persistent_owner_scoped_and_validate_input(self):
+        self.assertEqual(self.client.get("/api/job-offers").status_code, 401)
+        self.assertEqual(
+            self.client.post("/api/job-offers/analyze", json={"content": " "}, headers=self.headers_one).status_code,
+            422,
+        )
+
+        created = self.client.post(
+            "/api/job-offers/analyze",
+            json={"content": "Pay a registration fee before your interview.", "company_name": "Example Labs"},
+            headers=self.headers_one,
+        )
+        self.assertEqual(created.status_code, 201)
+        scan_id = created.json()["scan_id"]
+
+        owner_list = self.client.get("/api/job-offers", headers=self.headers_one)
+        other_list = self.client.get("/api/job-offers", headers=self.headers_two)
+        owner_detail = self.client.get(f"/api/job-offers/{scan_id}", headers=self.headers_one)
+        other_detail = self.client.get(f"/api/job-offers/{scan_id}", headers=self.headers_two)
+        self.assertEqual([scan["scan_id"] for scan in owner_list.json()], [scan_id])
+        self.assertEqual(other_list.json(), [])
+        self.assertEqual(owner_detail.status_code, 200)
+        self.assertIn("payment_request", {item["category"] for item in owner_detail.json()["indicators"]})
+        self.assertEqual(other_detail.status_code, 404)
+
+    def test_fraud_scans_are_persistent_owner_scoped_and_validate_input(self):
+        self.assertEqual(self.client.get("/api/fraud").status_code, 401)
+        self.assertEqual(
+            self.client.post("/api/fraud/analyze", json={"content": " "}, headers=self.headers_one).status_code,
+            422,
+        )
+
+        created = self.client.post(
+            "/api/fraud/analyze",
+            json={"content": "SMS: Pay a fee today and send your OTP: 123456."},
+            headers=self.headers_one,
+        )
+        self.assertEqual(created.status_code, 201)
+        scan_id = created.json()["scan_id"]
+
+        owner_list = self.client.get("/api/fraud", headers=self.headers_one)
+        other_list = self.client.get("/api/fraud", headers=self.headers_two)
+        owner_detail = self.client.get(f"/api/fraud/{scan_id}", headers=self.headers_one)
+        other_detail = self.client.get(f"/api/fraud/{scan_id}", headers=self.headers_two)
+        self.assertEqual([scan["scan_id"] for scan in owner_list.json()], [scan_id])
+        self.assertEqual(other_list.json(), [])
+        self.assertEqual(owner_detail.status_code, 200)
+        self.assertNotIn("123456", str(owner_detail.json()))
+        self.assertEqual(other_detail.status_code, 404)
+
+    def test_phishing_scans_are_persistent_owner_scoped_and_validate_input(self):
+        self.assertEqual(self.client.get("/api/phishing").status_code, 401)
+        self.assertEqual(
+            self.client.post("/api/phishing/analyze", json={"url": "javascript:alert(1)"}, headers=self.headers_one).status_code,
+            422,
+        )
+
+        created = self.client.post(
+            "/api/phishing/analyze",
+            json={"url": "https://careers.example.org/jobs?token=phase15-secret"},
+            headers=self.headers_one,
+        )
+        self.assertEqual(created.status_code, 201)
+        scan_id = created.json()["scan_id"]
+
+        owner_list = self.client.get("/api/phishing", headers=self.headers_one)
+        other_list = self.client.get("/api/phishing", headers=self.headers_two)
+        owner_detail = self.client.get(f"/api/phishing/{scan_id}", headers=self.headers_one)
+        other_detail = self.client.get(f"/api/phishing/{scan_id}", headers=self.headers_two)
+        self.assertEqual([scan["scan_id"] for scan in owner_list.json()], [scan_id])
+        self.assertEqual(other_list.json(), [])
+        self.assertEqual(owner_detail.status_code, 200)
+        self.assertNotIn("phase15-secret", owner_detail.json()["url"])
+        self.assertEqual(other_detail.status_code, 404)
+
     def test_login_attempts_are_rate_limited(self):
         email = f"rate-limit-{uuid.uuid4().hex[:8]}@example.com"
         for _ in range(5):
