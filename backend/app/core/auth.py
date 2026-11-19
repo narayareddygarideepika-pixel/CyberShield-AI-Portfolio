@@ -1,6 +1,7 @@
-from datetime import datetime, timedelta, timezone
+﻿from datetime import datetime, timedelta, timezone
 
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import InvalidTokenError
 from passlib.context import CryptContext
 
 from app.core.config import settings
@@ -42,5 +43,5 @@ def get_access_token_user_id(token: str) -> int | None:
         if not isinstance(subject, str) or not subject.isdecimal():
             return None
         return int(subject)
-    except (JWTError, ValueError, TypeError):
+    except (InvalidTokenError, ValueError, TypeError):
         return None
