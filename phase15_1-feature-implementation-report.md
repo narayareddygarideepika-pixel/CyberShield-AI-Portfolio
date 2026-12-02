@@ -69,7 +69,7 @@ No deployment was started. No existing application feature was removed. The loca
 ## Database changes
 
 - Added `career_roadmaps` with `id`, `user_id` (cascade foreign key and index), `target_role`, JSON/JSONB `content`, and `created_at`.
-- Added and applied Alembic migration `c6a9f3d71b42_add_career_roadmaps.py`.
+- Added Alembic migration `c6a9f3d71b42_add_career_roadmaps.py`; it is the sole migration head. Apply it in target environments through the normal Alembic upgrade step.
 - Password checks, resume scans, QR scans, image predictions, interview answers, and career skills context are not persisted.
 
 ## AI model and provider integrations
@@ -108,13 +108,13 @@ No deployment was started. No existing application feature was removed. The loca
 
 ## Dependency audit and remaining limitations
 
-- Frontend npm audit: not rerun in this phase because frontend dependencies were unchanged; the immediately preceding Phase 15 baseline was clean. The final build/type/lint checks passed.
-- `pip_audit -r requirements.txt` reports **15 known findings** in `starlette`, `python-jose`, and `ecdsa`. These remain unsuppressed and are not remediated by Phase 15.1.
-- `pip_audit` reports that `torch==2.9.1+cpu` could not be matched to PyPI advisories. This is an audit coverage limitation, not evidence that Torch is vulnerability-free.
+- Frontend `npm audit --audit-level=moderate`: **2 residual findings**: 1 critical `cross-spawn` and 1 high `minimatch`. No breaking forced upgrade was applied during Phase 15.1.
+- Backend `pip_audit -r requirements.txt`: no normal known package finding was reported in the final run. `torch==2.9.1+cpu` was explicitly skipped because this CPU build is not resolvable as a normal PyPI advisory package.
+- A skipped Torch audit entry is a coverage limitation, not evidence that Torch is vulnerability-free.
 - No AI provider credentials are configured. Live interview question/answer and live roadmap generation therefore remain unverified; set `AI_API_KEY` (and, if needed, `AI_API_BASE_URL`/`AI_MODEL`) in the backend environment, never in frontend variables, before claiming those two provider workflows complete.
 - The image model has documented dataset and generator limitations; the single smoke test proves inference works, not detection accuracy. Use independent provenance checks for consequential decisions.
 - Resume and image checks are pattern/model-based and can miss information or misclassify. QR URL checks are structural and do not resolve destination ownership or fetch threat intelligence.
 
 ## Final status
 
-**Partial.** Password checking, resume privacy scanning, QR decoding/analysis, and real model inference are implemented and tested. Interview Coach and Career Roadmap use genuine backend provider calls and have mocked integration coverage, but live end-to-end generation is blocked by the absent provider key. No feature uses fake successful output, and no deployment was started.
+**Partial.** Password checking, resume privacy scanning, QR decoding/analysis, and real model inference are implemented and tested. Interview Coach and Career Roadmap use genuine backend provider calls and have mocked integration coverage, but live end-to-end generation is blocked by the absent provider key. Full backend verification passed with 94 tests; frontend TypeScript, lint, and production build passed. Residual frontend dependency findings and provider/key limitations remain documented. No feature uses fake successful output, and no deployment was started.

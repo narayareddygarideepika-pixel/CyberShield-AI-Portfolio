@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { getServerApiBaseUrl } from "@/lib/auth-session";
 
 type HealthResponse = {
   ok: boolean;
@@ -8,6 +8,7 @@ type HealthResponse = {
 
 export async function getHealthStatus(): Promise<HealthResponse> {
   try {
+    const API_URL = getServerApiBaseUrl();
     const response = await fetch(`${API_URL}/health`, {
       cache: "no-store",
     });
@@ -27,11 +28,11 @@ export async function getHealthStatus(): Promise<HealthResponse> {
       message: data.message || "Backend is healthy",
       backendUrl: API_URL,
     };
-  } catch {
+  } catch (error) {
     return {
       ok: false,
-      message: "Unable to reach backend",
-      backendUrl: API_URL,
+      message: error instanceof Error ? error.message : "Unable to reach backend",
+      backendUrl: "unconfigured",
     };
   }
 }

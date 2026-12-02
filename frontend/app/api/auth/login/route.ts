@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { API_BASE_URL, AUTH_COOKIE_NAME, safeAuthMessage } from "@/lib/auth-session";
+import { API_BASE_URL, AUTH_COOKIE_NAME, getAuthCookieOptions, safeAuthMessage } from "@/lib/auth-session";
 
 export async function POST(request: Request) {
   let payload: unknown;
@@ -43,13 +43,7 @@ export async function POST(request: Request) {
     }
 
     const response = NextResponse.json({ ok: true, default_dashboard: defaultDashboard });
-    response.cookies.set(AUTH_COOKIE_NAME, body.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: Math.max(body.expires_in ?? 1800, 60),
-    });
+    response.cookies.set(AUTH_COOKIE_NAME, body.access_token, getAuthCookieOptions(Math.max(body.expires_in ?? 1800, 60)));
     return response;
   } catch {
     return NextResponse.json({ message: safeAuthMessage(503) }, { status: 503 });
