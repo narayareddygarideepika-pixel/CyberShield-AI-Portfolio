@@ -15,10 +15,10 @@ export function getServerApiBaseUrl(): string {
     try {
       parsedUrl = new URL(configuredUrl);
     } catch {
-      throw new Error("Production configuration error: API_URL/NEXT_PUBLIC_API_URL must be an absolute HTTP(S) URL.");
+      throw new Error("Production configuration error: API_URL/NEXT_PUBLIC_API_URL must be an absolute HTTPS URL.");
     }
-    if (!["http:", "https:"].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
-      throw new Error("Production configuration error: API_URL/NEXT_PUBLIC_API_URL must use HTTP(S) without embedded credentials.");
+    if (parsedUrl.protocol !== "https:" || parsedUrl.username || parsedUrl.password) {
+      throw new Error("Production configuration error: API_URL/NEXT_PUBLIC_API_URL must use HTTPS without embedded credentials.");
     }
     if (!parsedUrl.hostname) {
       throw new Error("Production configuration error: API_URL/NEXT_PUBLIC_API_URL must include a hostname.");

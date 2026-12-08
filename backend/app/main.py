@@ -1,7 +1,6 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
 
 from app.api.dashboard import router as dashboard_router
 from app.api.alerts import router as alerts_router
@@ -19,10 +18,9 @@ from app.api.image_detection import router as image_detection_router
 from app.api.ai_interview import router as ai_interview_router
 from app.api.career_roadmaps import router as career_roadmaps_router
 from app.api.v1.auth import router as auth_router
-from app.api.v1.health import router as health_router
+from app.api.v1.health import check_database_connection, router as health_router
 from app.core.config import settings
 from app.core.security import setup_cors
-from app.db.session import SessionLocal
 
 app = FastAPI(
     title=settings.app_name,
@@ -70,24 +68,13 @@ async def root() -> dict:
 
 @app.get("/health")
 async def health() -> JSONResponse:
-    db_ok = False
-    try:
-        db = SessionLocal()
-        db.execute(text("SELECT 1"))
-        db_ok = True
-    except Exception:
-        db_ok = False
-    finally:
-        try:
-            db.close()
-        except Exception:
-            pass
+    db_ok = check_database_connection()
 
     return JSONResponse(
-        status_code=200,
+        status_code=200 if db_ok else 503,
         content={
-            "ok": True,
-            "message": "Backend is healthy",
+            "ok": db_ok,
+            "message": "Backend is healthy" if db_ok else "Database health check failed",
             "app": settings.app_name,
             "environment": settings.app_env,
             "database": {

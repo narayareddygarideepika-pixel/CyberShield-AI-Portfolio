@@ -32,6 +32,13 @@ _PAYMENT_PATTERNS = (
     re.compile(r"\b(?:pay|send|transfer|deposit|wire)\b[^.!?\n]{0,100}\b(?:fee|fees|deposit|payment|money|charge)\b", re.IGNORECASE),
     re.compile(r"\b(?:registration|application|training|security|processing|document\s+verification|joining)\s+(?:fee|fees|charge|deposit)\b[^.!?\n]{0,55}\b(?:pay|send|transfer|required|today|before)\b", re.IGNORECASE),
     re.compile(r"\b(?:payment|fee)\b[^.!?\n]{0,65}\b(?:before employment|before joining|to confirm|to release|to receive)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:pay|send|transfer|deposit)\b"
+        r"[^.!?\n]{0,80}\b(?:fee|fees|payment|money|amount|charge)\b"
+        r"[^.!?\n]{0,60}\b(?:claim|release)\b"
+        r"[^.!?\n]{0,40}\b(?:prize|reward|winnings?|lottery(?:\s+benefits?)?)\b",
+        re.IGNORECASE,
+    ),
 )
 _PAYMENT_METHOD_PATTERNS = (
     re.compile(r"\b(?:buy|purchase|send|pay with|pay by|transfer via)\b[^.!?\n]{0,70}\b(?:gift\s+cards?|bitcoin|ethereum|crypto(?:currency)?|personal\s+account|wallet)\b", re.IGNORECASE),

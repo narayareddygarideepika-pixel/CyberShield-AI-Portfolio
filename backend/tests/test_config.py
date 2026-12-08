@@ -1,3 +1,4 @@
+import os
 import unittest
 
 from pydantic import ValidationError
@@ -5,7 +6,39 @@ from pydantic import ValidationError
 from app.core.config import PLACEHOLDER_DATABASE_URL, Settings
 
 
+CONFIG_ENVIRONMENT_VARIABLES = (
+    "APP_NAME",
+    "APP_ENV",
+    "DATABASE_URL",
+    "JWT_SECRET",
+    "JWT_ALGORITHM",
+    "ACCESS_TOKEN_EXPIRE_MINUTES",
+    "AI_API_KEY",
+    "AI_API_BASE_URL",
+    "AI_MODEL",
+    "AI_IMAGE_DETECTOR_MODEL",
+    "AI_IMAGE_DETECTOR_REVISION",
+    "AI_IMAGE_DETECTOR_ENABLED",
+    "CORS_ORIGINS",
+)
+
+
 class ProductionSettingsTests(unittest.TestCase):
+    def setUp(self):
+        self.original_config_environment = {
+            name: os.environ[name]
+            for name in CONFIG_ENVIRONMENT_VARIABLES
+            if name in os.environ
+        }
+        self.addCleanup(self.restore_config_environment)
+        for name in CONFIG_ENVIRONMENT_VARIABLES:
+            os.environ.pop(name, None)
+
+    def restore_config_environment(self):
+        for name in CONFIG_ENVIRONMENT_VARIABLES:
+            os.environ.pop(name, None)
+        os.environ.update(self.original_config_environment)
+
     def valid_development_settings(self):
         return Settings(
             _env_file=None,
@@ -106,6 +139,13 @@ class ProductionSettingsTests(unittest.TestCase):
         for jwt_secret in ("", "x" * 31, "change-me-change-me-change-me-change-me", "replace-me-with-secure-value"):
             with self.subTest(jwt_secret=jwt_secret), self.assertRaises(ValidationError):
                 self.production_settings(jwt_secret=jwt_secret)
+
+    def test_jwt_secret_is_not_in_validation_error_text(self):
+        test_secret = "safe-synthetic-test-input"
+        with self.assertRaises(ValidationError) as raised:
+            Settings(_env_file=None, app_env="development", jwt_secret=test_secret)
+
+        self.assertFalse(test_secret in str(raised.exception))
 
 
 if __name__ == "__main__":

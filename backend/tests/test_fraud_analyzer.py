@@ -17,6 +17,26 @@ class FraudAnalyzerTests(unittest.TestCase):
         item = next(item for item in result["indicators"] if item["category"] == "payment_request")
         self.assertTrue(item["evidence"])
 
+    def test_prize_claim_processing_fee_is_detected(self):
+        result = analyze_fraud_message(
+            "Congratulations! You won a prize. Pay a processing fee to claim your reward."
+        )
+        self.assertIn("payment_request", {item["category"] for item in result["indicators"]})
+
+    def test_reward_release_advance_payment_is_detected(self):
+        result = analyze_fraud_message(
+            "Your cash reward is approved. Send an advance payment to release the prize."
+        )
+        self.assertIn("payment_request", {item["category"] for item in result["indicators"]})
+
+    def test_transfer_amount_to_claim_winnings_is_detected(self):
+        result = analyze_fraud_message("Transfer the amount to claim your winnings.")
+        self.assertIn("payment_request", {item["category"] for item in result["indicators"]})
+
+    def test_negated_transfer_amount_to_claim_prize_is_not_detected(self):
+        result = analyze_fraud_message("We never ask you to transfer an amount to claim a prize.")
+        self.assertNotIn("payment_request", {item["category"] for item in result["indicators"]})
+
     def test_gift_card_and_crypto_payment_methods_are_detected(self):
         result = analyze_fraud_message("Buy gift cards to pay the onboarding charge, or transfer bitcoin to confirm placement.")
         categories = {item["category"] for item in result["indicators"]}
