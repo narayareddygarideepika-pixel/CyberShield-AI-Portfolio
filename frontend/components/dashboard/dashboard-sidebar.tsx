@@ -6,15 +6,12 @@ import {
   Activity,
   BadgeAlert,
   Bell,
-  BrainCircuit,
   BriefcaseBusiness,
   FileText,
-  ScanEye,
   KeyRound,
   LayoutDashboard,
   Link2,
   LockKeyhole,
-  Radar,
   QrCode,
   Settings2,
   ShieldCheck,
@@ -29,20 +26,15 @@ const mainLinks = [
   { label: "Activity History", href: "/activity-history", icon: Activity },
   { label: "Resume Analyzer", href: "/resume-analyzer", icon: FileText },
   { label: "Resume Builder", href: "/resume-builder", icon: FileText },
-  { label: "Interview Practice", href: "/interview-coach", icon: BrainCircuit },
   { label: "Career Guidance", href: "/career-guidance", icon: BriefcaseBusiness },
   { label: "File Storage", href: "/file-storage", icon: FileText },
   { label: "Job Offer Scanner", href: "/job-offer-scanner", icon: BriefcaseBusiness },
-  { label: "Threat Radar", href: "/threat-radar", icon: Radar, comingSoon: true },
   { label: "Phishing Scanner", href: "/phishing-scanner", icon: Link2 },
   { label: "QR Security Analyzer", href: "/qr-analyzer", icon: QrCode },
-  { label: "AI Image Detector", href: "/ai-image-detection", icon: ScanEye },
   { label: "Fraud Detector", href: "/fraud-detector", icon: BadgeAlert },
   { label: "Recruiter Checker", href: "/recruiter-checker", icon: UserRoundCheck },
   { label: "Password Security Checker", href: "/password-analyzer", icon: KeyRound },
   { label: "Resume Privacy Checker", href: "/privacy-checker", icon: LockKeyhole },
-  { label: "AI Security Coach", href: "/ai-security-coach", icon: BrainCircuit, comingSoon: true },
-  { label: "Reports & Insights", href: "/reports", icon: FileText, comingSoon: true },
   { label: "Notifications", href: "/notifications", icon: Bell },
 ];
 
@@ -70,7 +62,7 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
 
       <p className="sidebar-section-label">SECURITY WORKSPACE</p>
       <nav className="sidebar-nav">
-        {mainLinks.map(({ label, href, icon: Icon, comingSoon }) => {
+        {mainLinks.map(({ label, href, icon: Icon }) => {
           const active = pathname === href;
           return (
             <Link
@@ -82,7 +74,6 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
             >
               <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
               <span>{label}</span>
-              {comingSoon && <span className="sidebar-link-status">Coming Soon</span>}
               {active && <span className="sidebar-active-mark" aria-hidden="true" />}
             </Link>
           );
